@@ -58,3 +58,54 @@ jobs:
           path: .build/webox/androidApp/build/outputs/apk/official/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Checkout WEBAPP
+        uses: actions/checkout@v4
+
+      - name: Checkout Webox native shell (MIT)
+        uses: actions/checkout@v4
+        with:
+          repository: willvar/webox
+          ref: c3a4f6a5fa5b14be76e9f2e367b8138a06cbf0fd
+          path: .build/webox
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate iOS product configuration
+        run: node scripts/generate-webox-config.mjs config/app.example.json .build/webox/webox.ci.toml
+
+      - name: Prepare Xcode build configuration
+        working-directory: .build/webox
+        run: |
+          cp webox.ci.toml webox.toml
+          ./gradlew generateWeboxArtifacts --no-daemon
+
+      - name: Build iOS Simulator app
+        working-directory: .build/webox
+        run: |
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
+            build
+
+      - name: Upload iOS Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: webapp-ios-simulator
+          path: .build/webox/build/ios/Build/Products/Debug-iphonesimulator/*.app
+          if-no-files-found: warn
+          retention-days: 14
