@@ -76,6 +76,10 @@ jobs:
             -Pwebox.config=webox.ci.toml \
             --no-daemon
 
+      - name: Remove temporary Android signing material
+        if: always()
+        run: rm -f .build/webox/ci-release.keystore
+
       - name: Upload Android packages
         uses: actions/upload-artifact@v4
         with:
