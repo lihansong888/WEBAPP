@@ -30,7 +30,6 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let lastBuildConfig=null;
 let lastRunUrl="";
 function makeConfig(){
  const name=$("name").value.trim(),rawUrl=$("url").value.trim(),identifier=$("identifier").value.trim(),version=$("version").value.trim();
@@ -61,5 +60,5 @@ $("generate").addEventListener("click",()=>{
   window.open(lastRunUrl,"_blank","noopener");
  }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";}
 });
-$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("reset").addEventListener("click",()=>{lastRunUrl="";["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=x.value!=="harmonyos");$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
