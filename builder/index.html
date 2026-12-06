@@ -29,7 +29,8 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);\nlet lastBuildConfig=null;
+const $=id=>document.getElementById(id);
+let lastBuildConfig=null;
 function makeConfig(){
  const name=$("name").value.trim(),rawUrl=$("url").value.trim(),identifier=$("identifier").value.trim(),version=$("version").value.trim();
  if(!name||!rawUrl||!identifier){throw Error("请填写网站网址、软件名称和应用包名。")}
@@ -44,10 +45,11 @@ function makeConfig(){
 }
 $("generate").addEventListener("click",()=>{
  try{
-  const config=makeConfig(),blob=new Blob([JSON.stringify(config,null,2)+"\n"],{type:"application/json"});
+  const config=makeConfig();lastBuildConfig=config;const blob=new Blob([JSON.stringify(config,null,2)+"\n"],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="app.json";a.click();URL.revokeObjectURL(a.href);
   $("status").textContent="配置文件已下载。下一步可前往 GitHub Actions，按相同参数启动实际构建。";$("status").style.color="#a9d6b8";$("buildActions").hidden=false;
  }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";$("buildActions").hidden=true;}
 });
-$("copyBuild").addEventListener("click",async()=>{if(!lastBuildConfig)return;const a=lastBuildConfig.app;const t=`网站网址：${a.websiteUrl}\\n软件名称：${a.name}\\n应用包名：${a.identifier}\\n版本号：${a.version}`;try{await navigator.clipboard.writeText(t);$("status").textContent="构建参数已复制。";}catch{$("status").textContent=t;}});\n$("openBuild").addEventListener("click",()=>window.open("https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));\n$("reset").addEventListener("click",()=>{lastBuildConfig=null;$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("copyBuild").addEventListener("click",async()=>{if(!lastBuildConfig)return;const a=lastBuildConfig.app;const t=`网站网址：${a.websiteUrl}\n软件名称：${a.name}\n应用包名：${a.identifier}\n版本号：${a.version}`;try{await navigator.clipboard.writeText(t);$("status").textContent="构建参数已复制。";}catch{$("status").textContent=t;}});
+$("openBuild").addEventListener("click",()=>window.open("https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));\n$("reset").addEventListener("click",()=>{lastBuildConfig=null;$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
