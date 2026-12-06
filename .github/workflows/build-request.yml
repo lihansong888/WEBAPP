@@ -16,12 +16,12 @@ jobs:
       - name: Validate request and start build
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_BODY_JSON: ${{ toJSON(github.event.issue.body) }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           REPOSITORY: ${{ github.repository }}
         run: |
           node --input-type=module <<'NODE'
-          const body = process.env.ISSUE_BODY || '';
+          const body = JSON.parse(process.env.ISSUE_BODY_JSON || 'null') || '';
           if (!body.includes('<!-- WEBAPP_BUILD_REQUEST -->')) throw new Error('Not a WEBAPP build request');
           const match = body.match(/```json\s*([\s\S]*?)\s*```/i);
           if (!match) throw new Error('Missing JSON build settings');
