@@ -89,7 +89,7 @@ jobs:
             .build/webox/androidApp/build/outputs/apk/official/release/*.apk
             .build/webox/androidApp/build/outputs/bundle/officialRelease/*.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   ios-simulator:
     runs-on: macos-15
@@ -146,4 +146,4 @@ jobs:
           name: webapp-ios-simulator
           path: .build/webox/build/ios/Build/Products/Debug-iphonesimulator/*.app
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
