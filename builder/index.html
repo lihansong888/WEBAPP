@@ -52,7 +52,7 @@ $("generate").addEventListener("click",()=>{
   const hasAndroid=selected.includes("android");
   const hasHarmony=selected.includes("harmonyos");
   const hasDesktop=["windows","macos","linux"].some(x=>selected.includes(x));
-  const platforms=hasAndroid&&hasHarmony&&hasDesktop?"all":hasHarmony&&!hasAndroid&&!hasDesktop?"harmonyos":hasAndroid&&hasDesktop?"all":hasAndroid?"android":"desktop";
+  const platforms=hasAndroid&&hasHarmony&&hasDesktop?"all":hasAndroid&&hasHarmony?"android-harmonyos":hasDesktop&&hasHarmony?"desktop-harmonyos":hasAndroid&&hasDesktop?"android-desktop":hasHarmony?"harmonyos":hasAndroid?"android":"desktop";
   const request={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
   const body="<!-- WEBAPP_BUILD_REQUEST -->\n\n请自动构建以下网页应用：\n\n```json\n"+JSON.stringify(request,null,2)+"\n```";
   lastRunUrl="https://github.com/lihansong888/WEBAPP/issues/new?title="+encodeURIComponent("WEBAPP 构建请求："+config.app.name)+"&body="+encodeURIComponent(body);
