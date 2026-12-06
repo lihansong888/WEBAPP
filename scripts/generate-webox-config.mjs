@@ -12,7 +12,7 @@ const base = website.href.endsWith("/") ? website.href : website.href + "/";
 const origin = website.origin;
 const q = (value) => JSON.stringify(String(value));
 const identifier = app.identifier;
-if (!/^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*){2,}$/.test(identifier)) {
+if (!/^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*){2,}$/.test(identifier)) {
   throw new Error("app.identifier must be a reverse-DNS application ID with at least three segments");
 }
 const version = String(app.version ?? "1.0.0");
