@@ -52,8 +52,22 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Configure optional Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/.build/webox/ci-release.keystore
+        run: python3 scripts/configure-android-signing.py .build/webox/androidApp/build.gradle.kts
+
       - name: Build Android APK and AAB
         working-directory: .build/webox
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/.build/webox/ci-release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew \
             :androidApp:assembleOfficialDebug \
