@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEBAPP 配置中心</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2c;--line:#26334b;--muted:#9aa9c2;--text:#edf3ff;--blue:#5b8cff;--blue2:#3673f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182847 0,#0b1020 52%);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);min-height:100vh}
+main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom:24px}.logo{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#76a5ff,#3568ed);font-weight:800;margin-bottom:14px}.eyebrow{color:#8eafff;font-size:12px;letter-spacing:.16em;font-weight:700}.top h1{font-size:30px;margin:5px 0}.top p,.hint{color:var(--muted)}.panel{background:rgba(18,26,44,.94);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:16px;box-shadow:0 16px 48px #0003}.panel h2{font-size:17px;margin:0 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:7px}.wide{grid-column:1/-1}label{font-size:13px;color:#c8d4e8}input{width:100%;background:#0b1324;border:1px solid #33435f;border-radius:10px;padding:12px 13px;color:white;font:inherit;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #5b8cff22}.hint{font-size:12px}.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.platform{display:flex;align-items:center;gap:9px;padding:12px;background:#0c1527;border:1px solid #2a3852;border-radius:10px}.platform input{width:16px;height:16px;accent-color:var(--blue)}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}button{border:0;border-radius:10px;padding:12px 18px;font:600 14px system-ui;cursor:pointer}.primary{background:linear-gradient(135deg,#6b9cff,#386ff0);color:white}.secondary{background:#24324b;color:#e4edff}.status{margin-top:14px;color:#a9d6b8;font-size:13px;min-height:20px}.foot{font-size:12px;color:#7f8da5;margin:20px 4px}@media(max-width:620px){main{margin:24px auto}.panel{padding:18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.platforms{grid-template-columns:1fr 1fr}.top h1{font-size:25px}}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">W</div><div class="eyebrow">WEBAPP BUILDER</div><h1>网页应用配置中心</h1><p>填写你要打包的网站信息，生成多平台构建配置。每次都可以创建一个全新的网站应用。</p></header>
+<section class="panel"><h2>应用信息</h2><div class="grid">
+<div class="field wide"><label for="url">网站网址 *</label><input id="url" type="url" placeholder="https://www.example.com" autocomplete="url"><span class="hint">填写应用打开后实际加载的网址，必须以 http:// 或 https:// 开头。</span></div>
+<div class="field"><label for="name">软件名称 *</label><input id="name" maxlength="40" placeholder="例如：我的网页应用"></div>
+<div class="field"><label for="identifier">应用包名 *</label><input id="identifier" placeholder="例如：com.example.myapp"></div>
+<div class="field"><label for="version">版本号</label><input id="version" value="1.0.0"></div>
+<div class="field"><label for="color">启动页背景色</label><input id="color" type="color" value="#ffffff" style="height:45px;padding:5px"></div>
+<div class="field wide"><label for="icon">应用图标（PNG）</label><input id="icon" type="file" accept="image/png"><span class="hint">图标文件需要随配置一起放入项目 assets/icon.png。</span></div>
+</div></section>
+<section class="panel"><h2>选择构建平台</h2><div class="platforms">
+<label class="platform"><input type="checkbox" name="platform" value="android" checked> Android</label>
+<label class="platform"><input type="checkbox" name="platform" value="ios" checked> iPhone / iPad</label>
+<label class="platform"><input type="checkbox" name="platform" value="harmonyos" checked> 鸿蒙 NEXT</label>
+<label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
+<label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
+<label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
+</div><div class="actions"><button class="primary" id="generate">生成构建配置</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div></section>
+<p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function makeConfig(){
+ const name=$("name").value.trim(),rawUrl=$("url").value.trim(),identifier=$("identifier").value.trim(),version=$("version").value.trim();
+ if(!name||!rawUrl||!identifier){throw Error("请填写网站网址、软件名称和应用包名。")}
+ let u;try{u=new URL(rawUrl)}catch{throw Error("网站网址格式不正确。")}
+ if(!["http:","https:"].includes(u.protocol))throw Error("网站网址必须使用 HTTP 或 HTTPS。");
+ if(!/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(identifier))throw Error("应用包名格式不正确，示例：com.example.myapp。");
+ if(!/^\d+(\.\d+){0,2}$/.test(version))throw Error("版本号请使用数字格式，例如 1.0.0。");
+ const selected=[...document.querySelectorAll('input[name="platform"]:checked')].map(x=>x.value);
+ if(!selected.length)throw Error("请至少选择一个构建平台。");
+ const platforms={android:false,ios:false,harmonyos:false,windows:false,macos:false,linux:false};selected.forEach(x=>platforms[x]=true);
+ return {app:{name,version,websiteUrl:u.href,description:"",identifier},branding:{icon:"assets/icon.png",splashColor:$("color").value},compatibility:{androidMinSdk:26,iosDeploymentTarget:"15.0",windowsMinimumVersion:"10",macosMinimumVersion:"11.0"},platforms,signing:{android:{enabled:false},ios:{enabled:false},harmonyos:{enabled:false},windows:{enabled:false},macos:{enabled:false}}};
+}
+$("generate").addEventListener("click",()=>{
+ try{
+  const config=makeConfig(),blob=new Blob([JSON.stringify(config,null,2)+"\n"],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="app.json";a.click();URL.revokeObjectURL(a.href);
+  $("status").textContent="配置已生成：app.json。将它放入项目 config/app.json 后即可用于多平台构建。";
+ }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";}
+});
+$("reset").addEventListener("click",()=>{["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+</script></body></html>
