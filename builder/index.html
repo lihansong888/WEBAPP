@@ -30,10 +30,12 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let lastBuildConfig=null;\nlet lastRunUrl="";
+let lastBuildConfig=null;
+let lastRunUrl="";
 function makeConfig(){
  const name=$("name").value.trim(),rawUrl=$("url").value.trim(),identifier=$("identifier").value.trim(),version=$("version").value.trim();
- if(!name||!rawUrl||!identifier){throw Error("请填写网站网址、软件名称和应用包名。")}\n if(!$("token").value.trim())throw Error("请填写 GitHub 构建授权令牌。");
+ if(!name||!rawUrl||!identifier){throw Error("请填写网站网址、软件名称和应用包名。")}
+ if(!$("token").value.trim())throw Error("请填写 GitHub 构建授权令牌。");
  let u;try{u=new URL(rawUrl)}catch{throw Error("网站网址格式不正确。")}
  if(!["http:","https:"].includes(u.protocol))throw Error("网站网址必须使用 HTTP 或 HTTPS。");
  if(!/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(identifier))throw Error("应用包名格式不正确，示例：com.example.myapp。");
