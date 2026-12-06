@@ -35,13 +35,15 @@ on:
           - desktop
           - harmonyos
           - android-desktop
+          - android-harmonyos
+          - desktop-harmonyos
 
 permissions:
   contents: write
 
 jobs:
   android:
-    if: inputs.platforms == 'all' || inputs.platforms == 'android' || inputs.platforms == 'android-desktop'
+    if: inputs.platforms == 'all' || inputs.platforms == 'android' || inputs.platforms == 'android-desktop' || inputs.platforms == 'android-harmonyos'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -133,7 +135,7 @@ jobs:
           retention-days: 30
 
   desktop:
-    if: inputs.platforms == 'all' || inputs.platforms == 'desktop' || inputs.platforms == 'android-desktop'
+    if: inputs.platforms == 'all' || inputs.platforms == 'desktop' || inputs.platforms == 'android-desktop' || inputs.platforms == 'desktop-harmonyos'
     strategy:
       fail-fast: false
       matrix:
@@ -203,7 +205,7 @@ jobs:
           retention-days: 30
 
   harmonyos:
-    if: inputs.platforms == 'harmonyos' || inputs.platforms == 'all'
+    if: inputs.platforms == 'harmonyos' || inputs.platforms == 'all' || inputs.platforms == 'android-harmonyos' || inputs.platforms == 'desktop-harmonyos'
     runs-on: ${{ vars.HARMONY_RUNNER_LABEL || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
@@ -285,6 +287,8 @@ jobs:
         (inputs.platforms == 'desktop' && needs.desktop.result == 'success') ||
         (inputs.platforms == 'harmonyos' && needs.harmonyos.result == 'success') ||
         (inputs.platforms == 'android-desktop' && needs.android.result == 'success' && needs.desktop.result == 'success') ||
+        (inputs.platforms == 'android-harmonyos' && needs.android.result == 'success' && needs.harmonyos.result == 'success') ||
+        (inputs.platforms == 'desktop-harmonyos' && needs.desktop.result == 'success' && needs.harmonyos.result == 'success') ||
         (inputs.platforms == 'all' && needs.android.result == 'success' && needs.desktop.result == 'success' && needs.harmonyos.result == 'success')
       )
     runs-on: ubuntu-24.04
