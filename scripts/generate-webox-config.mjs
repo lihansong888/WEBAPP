@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const input = process.argv[2] ?? "config/app.example.json";
+const input = process.argv[2] ?? "config/app.json";
 const output = process.argv[3] ?? "webox.toml";
 const cfg = JSON.parse(fs.readFileSync(input, "utf8"));
 const app = cfg.app ?? {};
