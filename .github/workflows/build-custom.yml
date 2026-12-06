@@ -319,5 +319,5 @@ jobs:
             echo
             echo "公开下载地址：$RELEASE_URL"
             echo
-            echo "Release 页面包含本次生成的 Android、Windows、macOS、Linux 安装包（以所选平台为准）。"
+            echo "Release 页面包含本次生成的平台安装包，包括 Android、HarmonyOS HAP、Windows、macOS、Linux（以所选平台为准）。"
           } >> "$GITHUB_STEP_SUMMARY"
