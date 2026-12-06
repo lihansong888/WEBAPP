@@ -67,7 +67,7 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$REPOSITORY/issues/$ISSUE_NUMBER/comments" \
-            -d '{"body":"构建请求已通过验证并提交。请在 Actions 页面查看 **Build Custom Web App** 的运行状态和安装包。"}'
+            -d '{"body":"构建请求已通过验证并提交。请点击 [这里查看构建进度和运行记录](https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml)。构建完成后，公开安装包会发布在仓库 Releases 页面。"}'
   reject:
     if: github.event.issue.author_association != 'OWNER'
     runs-on: ubuntu-24.04
