@@ -16,7 +16,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <div class="field"><label for="identifier">应用包名 *</label><input id="identifier" placeholder="例如：com.example.myapp"></div>
 <div class="field"><label for="version">版本号</label><input id="version" value="1.0.0"></div>
 <div class="field"><label for="color">启动页背景色</label><input id="color" type="color" value="#ffffff" style="height:45px;padding:5px"></div>
-<div class="field wide"><label for="icon">应用图标（PNG）</label><input id="icon" type="file" accept="image/png"><span class="hint">PNG 图标会随本次构建上传，建议小于 45 KB。</span></div>
+<div class="field wide"><span class="hint">应用图标：当前 GitHub 免令牌构建流程暂使用默认图标，后续再接入安全的图标上传。</span></div>
 </div></section>
 <section class="panel"><h2>选择构建平台</h2><div class="platforms">
 <label class="platform"><input type="checkbox" name="platform" value="android" checked> Android</label>
@@ -25,7 +25,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
-</div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">查看构建进度与安装包</button></div><p class="hint">本页不收集授权令牌。点击构建后下载参数文件，再登录 GitHub 手动启动构建。</p></section>
+</div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">提交构建请求</button></div><p class="hint">无需填写授权令牌。点击后会打开 GitHub 新建构建请求；登录仓库所有者账号并提交 Issue，即可自动启动构建。</p></section>
 <p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
 </main>
 <script>
@@ -45,23 +45,20 @@ function makeConfig(){
  const platforms={android:false,ios:false,harmonyos:false,windows:false,macos:false,linux:false};selected.forEach(x=>platforms[x]=true);
  return {app:{name,version,websiteUrl:u.href,description:"",identifier},branding:{icon:"assets/icon.png",splashColor:$("color").value},compatibility:{androidMinSdk:26,iosDeploymentTarget:"15.0",windowsMinimumVersion:"10",macosMinimumVersion:"11.0"},platforms,signing:{android:{enabled:false},ios:{enabled:false},harmonyos:{enabled:false},windows:{enabled:false},macos:{enabled:false}}};
 }
-$("generate").addEventListener("click",async()=>{
+$("generate").addEventListener("click",()=>{
  try{
-  const config=makeConfig();lastBuildConfig=config;
+  const config=makeConfig();
   const selected=[...document.querySelectorAll('input[name="platform"]:checked')].map(x=>x.value);
   const hasDesktop=["windows","macos","linux"].some(x=>selected.includes(x));
   const platforms=selected.includes("android")&&hasDesktop?"all":selected.includes("android")?"android":"desktop";
-  const iconFile=$("icon").files[0];let iconData="";
-  if(iconFile){if(iconFile.size>45000)throw Error("图标文件过大，请压缩到 45 KB 以下。");if(iconFile.type!=="image/png")throw Error("图标必须是 PNG 格式。");iconData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(iconFile);});}
-  $("generate").disabled=true;$("generate").textContent="正在准备…";
-  const summary={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms,icon_data:iconData};
-  const blob=new Blob([JSON.stringify(summary,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="build-settings.json";a.click();URL.revokeObjectURL(a.href);
-  $("status").textContent="构建参数已下载。接下来打开 GitHub Actions，登录 GitHub 后手动运行 Build Custom Web App，并把参数填入表单。此方式不需要在本网页填写授权令牌，但不能由本网页自动提交构建。";
-  $("status").style.color="#a9d6b8";$("buildActions").hidden=false;lastRunUrl="https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml";
+  const request={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
+  const body="<!-- WEBAPP_BUILD_REQUEST -->\n\n请自动构建以下网页应用：\n\n```json\n"+JSON.stringify(request,null,2)+"\n```";
+  lastRunUrl="https://github.com/lihansong888/WEBAPP/issues/new?title="+encodeURIComponent("WEBAPP 构建请求："+config.app.name)+"&body="+encodeURIComponent(body);
+  $("status").textContent="配置已检查。点击“提交构建请求”，在 GitHub 页面提交一次 Issue；仓库会自动启动构建。";
+  $("status").style.color="#a9d6b8";
+  $("buildActions").hidden=false;
  }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";$("buildActions").hidden=true;}
- finally{$("generate").disabled=false;$("generate").textContent="立即开始构建";}
 });
-$("openBuild").addEventListener("click",()=>window.open(lastRunUrl||"https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));
-$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";$("buildActions").hidden=true;$("icon").value="";["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("openBuild").addEventListener("click",()=>{if(lastRunUrl)window.open(lastRunUrl,"_blank","noopener");});
+$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
