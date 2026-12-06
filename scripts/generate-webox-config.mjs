@@ -27,7 +27,7 @@ android_version_code = ${versionCode}
 ios_build_number = "1"
 
 [brand]
-icon = "template/example-icon.png"
+icon = ${q(brand.icon || "template/example-icon.png")}
 theme_color = ${q(theme)}
 launch_background = "#F8FAFC"
 
