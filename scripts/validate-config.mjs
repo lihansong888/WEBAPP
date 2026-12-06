@@ -20,6 +20,15 @@ try {
   errors.push("app.websiteUrl must be a valid URL");
 }
 
+if (typeof config?.app?.version === "string" && !/^\d+(?:\.\d+){0,2}$/.test(config.app.version)) {
+  errors.push("app.version must contain one to three numeric components, such as 1.2.3");
+}
+
+if (typeof config?.app?.identifier === "string" &&
+    !/^[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(config.app.identifier)) {
+  errors.push("app.identifier must be a reverse-DNS ID with at least three segments");
+}
+
 if (config?.platforms && !Object.values(config.platforms).some(Boolean)) {
   errors.push("At least one platform must be enabled");
 }
