@@ -29,7 +29,7 @@ ios_build_number = ${q(String(versionCode))}
 [brand]
 icon = ${q(brand.icon || "template/example-icon.png")}
 theme_color = ${q(theme)}
-launch_background = "#F8FAFC"
+launch_background = ${q(/^#[0-9a-fA-F]{6}$/.test(brand.splashColor ?? "") ? brand.splashColor : "#F8FAFC")}
 
 [privacy]
 terms_url = ${q(new URL("terms", base).href)}
