@@ -52,15 +52,24 @@ jobs:
           p.write_text(s)
           PY
 
-      - name: Build Android debug APK
+      - name: Build Android APK and AAB
         working-directory: .build/webox
-        run: ./gradlew :androidApp:assembleOfficialDebug -Pwebox.config=webox.ci.toml --no-daemon
+        run: |
+          ./gradlew \
+            :androidApp:assembleOfficialDebug \
+            :androidApp:assembleOfficialRelease \
+            :androidApp:bundleOfficialRelease \
+            -Pwebox.config=webox.ci.toml \
+            --no-daemon
 
-      - name: Upload APK
+      - name: Upload Android packages
         uses: actions/upload-artifact@v4
         with:
-          name: webapp-android-debug
-          path: .build/webox/androidApp/build/outputs/apk/official/debug/*.apk
+          name: webapp-android
+          path: |
+            .build/webox/androidApp/build/outputs/apk/official/debug/*.apk
+            .build/webox/androidApp/build/outputs/apk/official/release/*.apk
+            .build/webox/androidApp/build/outputs/bundle/officialRelease/*.aab
           if-no-files-found: error
           retention-days: 14
 
