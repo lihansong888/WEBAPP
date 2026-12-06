@@ -1,0 +1,44 @@
+{
+  "app": {
+    "name": "My Web App",
+    "version": "1.0.0",
+    "websiteUrl": "https://example.com",
+    "description": "",
+    "identifier": "com.example.webapp"
+  },
+  "branding": {
+    "icon": "assets/icon.png",
+    "splashColor": "#ffffff"
+  },
+  "compatibility": {
+    "androidMinSdk": 26,
+    "iosDeploymentTarget": "15.0",
+    "windowsMinimumVersion": "10",
+    "macosMinimumVersion": "11.0"
+  },
+  "platforms": {
+    "android": true,
+    "ios": true,
+    "harmonyos": true,
+    "windows": true,
+    "macos": true,
+    "linux": true
+  },
+  "signing": {
+    "android": {
+      "enabled": false
+    },
+    "ios": {
+      "enabled": false
+    },
+    "harmonyos": {
+      "enabled": false
+    },
+    "windows": {
+      "enabled": false
+    },
+    "macos": {
+      "enabled": false
+    }
+  }
+}
