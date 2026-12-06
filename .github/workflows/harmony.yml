@@ -58,6 +58,11 @@ jobs:
           echo "$TOOL_DIR/bin" >> "$GITHUB_PATH"
           echo "$TOOL_DIR/sdk/default/openharmony/toolchains" >> "$GITHUB_PATH"
 
+      - name: Prepare shared application icon
+        run: |
+          mkdir -p .build/webox/assets
+          if [ -f assets/icon.png ]; then cp assets/icon.png .build/webox/assets/icon.png; else cp .build/webox/template/example-icon.png .build/webox/assets/icon.png; fi
+
       - name: Generate HarmonyOS product configuration
         run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.toml
 
