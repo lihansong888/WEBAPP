@@ -34,7 +34,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Generate Webox product configuration
-        run: node scripts/generate-webox-config.mjs config/app.example.json .build/webox/webox.ci.toml
+        run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.ci.toml
 
       - name: Keep native source namespace stable
         working-directory: .build/webox
@@ -80,7 +80,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Generate iOS product configuration
-        run: node scripts/generate-webox-config.mjs config/app.example.json .build/webox/webox.ci.toml
+        run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.ci.toml
 
       - name: Prepare Xcode build configuration
         working-directory: .build/webox
