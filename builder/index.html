@@ -25,7 +25,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
-</div><p class="hint">桌面端目前按组合构建：勾选 Windows、macOS 或 Linux 中任意一项，都会同时生成这三个系统的安装包。</p><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">提交构建请求</button></div><p class="hint">无需填写授权令牌。点击后会打开 GitHub 新建构建请求；登录仓库所有者账号并提交 Issue，即可自动启动构建。</p></section>
+</div><p class="hint">桌面端目前按组合构建：勾选 Windows、macOS 或 Linux 中任意一项，都会同时生成这三个系统的安装包。</p><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><p class="hint">无需填写授权令牌。点击“立即开始构建”会打开 GitHub 请求页面；登录仓库所有者账号并提交一次 Issue 后，才会真正启动构建。</p><p class="hint"><a href="https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml" target="_blank" rel="noopener" style="color:#8eafff">查看构建进度和运行记录</a></p></section>
 <p class="foot">提示：鸿蒙 NEXT 当前生成调试版 HAP；正式上架华为应用市场还需要华为开发者签名配置。HarmonyOS 构建需在 GitHub 仓库配置华为命令行工具下载地址及足够配置的 Linux Runner。</p>
 </main>
 <script>
@@ -56,11 +56,11 @@ $("generate").addEventListener("click",()=>{
   const request={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
   const body="<!-- WEBAPP_BUILD_REQUEST -->\n\n请自动构建以下网页应用：\n\n```json\n"+JSON.stringify(request,null,2)+"\n```";
   lastRunUrl="https://github.com/lihansong888/WEBAPP/issues/new?title="+encodeURIComponent("WEBAPP 构建请求："+config.app.name)+"&body="+encodeURIComponent(body);
-  $("status").textContent="配置已检查。点击“提交构建请求”，在 GitHub 页面提交一次 Issue；仓库会自动启动构建。";
+  $("status").textContent="配置检查通过，正在打开 GitHub 构建请求页面。请在页面中提交 Issue，仓库才会开始构建。";
   $("status").style.color="#a9d6b8";
-  $("buildActions").hidden=false;
- }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";$("buildActions").hidden=true;}
+  window.open(lastRunUrl,"_blank","noopener");
+ }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";}
 });
 $("openBuild").addEventListener("click",()=>{if(lastRunUrl)window.open(lastRunUrl,"_blank","noopener");});
-$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
