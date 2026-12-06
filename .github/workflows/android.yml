@@ -36,6 +36,17 @@ jobs:
       - name: Generate Webox product configuration
         run: node scripts/generate-webox-config.mjs config/app.example.json .build/webox/webox.ci.toml
 
+      - name: Keep native source namespace stable
+        working-directory: .build/webox
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("androidApp/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace("namespace = product.androidApplicationId", 'namespace = "cn.willvar.webox"')
+          p.write_text(s)
+          PY
+
       - name: Build Android debug APK
         working-directory: .build/webox
         run: ./gradlew :androidApp:assembleOfficialDebug -Pwebox.config=webox.ci.toml --no-daemon
