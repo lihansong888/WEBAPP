@@ -17,8 +17,20 @@ jobs:
     # Huawei distributes Command Line Tools through its developer download center.
     # Set the repository variable HARMONY_COMMANDLINE_TOOLS_URL to the Linux ZIP download URL.
     if: ${{ vars.HARMONY_COMMANDLINE_TOOLS_URL != '' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.HARMONY_RUNNER_LABEL || 'ubuntu-24.04' }}
     steps:
+      - name: Check HarmonyOS build runner capacity
+        run: |
+          set -euo pipefail
+          MEMORY_KB="$(awk '/MemTotal/ {print $2}' /proc/meminfo)"
+          FREE_DISK_KB="$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')"
+          echo "Memory: $((MEMORY_KB / 1024)) MiB"
+          echo "Free disk: $((FREE_DISK_KB / 1024 / 1024)) GiB"
+          if [ "$MEMORY_KB" -lt 8388608 ] || [ "$FREE_DISK_KB" -lt 94371840 ]; then
+            echo "::error::HarmonyOS CI requires at least 8 GiB RAM and about 90 GiB free disk. Set the HARMONY_RUNNER_LABEL repository variable to a suitably sized GitHub larger runner or self-hosted Linux runner."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - name: Checkout Webox HarmonyOS shell (MIT)
