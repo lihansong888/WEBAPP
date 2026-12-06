@@ -21,7 +21,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <section class="panel"><h2>选择构建平台</h2><div class="platforms">
 <label class="platform"><input type="checkbox" name="platform" value="android" checked> Android</label>
 <label class="platform"><input type="checkbox" disabled> iPhone / iPad（准备中）</label>
-<label class="platform"><input type="checkbox" disabled> 鸿蒙 NEXT（准备中）</label>
+<label class="platform"><input type="checkbox" name="platform" value="harmonyos"> 鸿蒙 NEXT</label>
 <label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
@@ -49,8 +49,10 @@ $("generate").addEventListener("click",()=>{
  try{
   const config=makeConfig();
   const selected=[...document.querySelectorAll('input[name="platform"]:checked')].map(x=>x.value);
+  const hasAndroid=selected.includes("android");
+  const hasHarmony=selected.includes("harmonyos");
   const hasDesktop=["windows","macos","linux"].some(x=>selected.includes(x));
-  const platforms=selected.includes("android")&&hasDesktop?"all":selected.includes("android")?"android":"desktop";
+  const platforms=hasAndroid&&hasHarmony&&hasDesktop?"all":hasHarmony&&!hasAndroid&&!hasDesktop?"harmonyos":hasAndroid&&hasDesktop?"all":hasAndroid?"android":"desktop";
   const request={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
   const body="<!-- WEBAPP_BUILD_REQUEST -->\n\n请自动构建以下网页应用：\n\n```json\n"+JSON.stringify(request,null,2)+"\n```";
   lastRunUrl="https://github.com/lihansong888/WEBAPP/issues/new?title="+encodeURIComponent("WEBAPP 构建请求："+config.app.name)+"&body="+encodeURIComponent(body);
