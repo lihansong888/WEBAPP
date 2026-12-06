@@ -258,8 +258,12 @@ jobs:
           echo "DEVECO_SDK_HOME=$TOOL_DIR/sdk" >> "$GITHUB_ENV"
           echo "$TOOL_DIR/bin" >> "$GITHUB_PATH"
           echo "$TOOL_DIR/sdk/default/openharmony/toolchains" >> "$GITHUB_PATH"
+      - name: Generate HarmonyOS application configuration
+        run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.ci.toml
       - name: Prepare HarmonyOS project
         working-directory: .build/webox
+        env:
+          WEBOX_CONFIG: ${{ github.workspace }}/.build/webox/webox.ci.toml
         run: |
           npm config set registry https://repo.huaweicloud.com/repository/npm/
           npm config set "@ohos:registry" https://repo.harmonyos.com/npm/
@@ -269,6 +273,8 @@ jobs:
           ./scripts/prepare.sh
       - name: Build HarmonyOS HAP
         working-directory: .build/webox/ohosApp
+        env:
+          WEBOX_CONFIG: ${{ github.workspace }}/.build/webox/webox.ci.toml
         run: ./hvigorw --mode module -p product=default -p buildMode=debug assembleHap --no-daemon
       - uses: actions/upload-artifact@v4
         with:
