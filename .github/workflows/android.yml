@@ -33,6 +33,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare shared application icon
+        run: |
+          mkdir -p .build/webox/assets
+          if [ -f assets/icon.png ]; then cp assets/icon.png .build/webox/assets/icon.png; else cp .build/webox/template/example-icon.png .build/webox/assets/icon.png; fi
+
       - name: Generate Webox product configuration
         run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.ci.toml
 
@@ -78,6 +83,11 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare shared application icon
+        run: |
+          mkdir -p .build/webox/assets
+          if [ -f assets/icon.png ]; then cp assets/icon.png .build/webox/assets/icon.png; else cp .build/webox/template/example-icon.png .build/webox/assets/icon.png; fi
 
       - name: Generate iOS product configuration
         run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.ci.toml
