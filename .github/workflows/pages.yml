@@ -25,6 +25,19 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Validate builder page
+        run: |
+          test -s builder/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("builder/index.html").read_text()
+          start = html.rfind("<script>")
+          end = html.rfind("</script>")
+          if start < 0 or end <= start:
+              raise SystemExit("Builder JavaScript block is missing.")
+          Path("/tmp/webapp-builder-check.js").write_text(html[start + 8:end])
+          PY
+          node --check /tmp/webapp-builder-check.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
