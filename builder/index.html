@@ -25,11 +25,11 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
-</div><div class="actions"><button class="primary" id="generate">生成构建配置</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div></section>
+</div><div class="actions"><button class="primary" id="generate">生成构建配置</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="primary" id="copyBuild" type="button">复制构建参数</button><button class="secondary" id="openBuild" type="button">前往 GitHub 构建</button></div><p class="hint">提交构建时会在 GitHub Actions 中填写相同参数；构建产物会出现在该次运行的 Artifacts 中。</p></section>
 <p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);\nlet lastBuildConfig=null;
 function makeConfig(){
  const name=$("name").value.trim(),rawUrl=$("url").value.trim(),identifier=$("identifier").value.trim(),version=$("version").value.trim();
  if(!name||!rawUrl||!identifier){throw Error("请填写网站网址、软件名称和应用包名。")}
@@ -46,8 +46,8 @@ $("generate").addEventListener("click",()=>{
  try{
   const config=makeConfig(),blob=new Blob([JSON.stringify(config,null,2)+"\n"],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="app.json";a.click();URL.revokeObjectURL(a.href);
-  $("status").textContent="配置已生成：app.json。将它放入项目 config/app.json 后即可用于多平台构建。";
- }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";}
+  $("status").textContent="配置文件已下载。下一步可前往 GitHub Actions，按相同参数启动实际构建。";$("status").style.color="#a9d6b8";$("buildActions").hidden=false;
+ }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";$("buildActions").hidden=true;}
 });
-$("reset").addEventListener("click",()=>{["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("copyBuild").addEventListener("click",async()=>{if(!lastBuildConfig)return;const a=lastBuildConfig.app;const t=`网站网址：${a.websiteUrl}\\n软件名称：${a.name}\\n应用包名：${a.identifier}\\n版本号：${a.version}`;try{await navigator.clipboard.writeText(t);$("status").textContent="构建参数已复制。";}catch{$("status").textContent=t;}});\n$("openBuild").addEventListener("click",()=>window.open("https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));\n$("reset").addEventListener("click",()=>{lastBuildConfig=null;$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
