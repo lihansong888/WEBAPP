@@ -51,5 +51,6 @@ $("generate").addEventListener("click",()=>{
  }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";$("buildActions").hidden=true;}
 });
 $("copyBuild").addEventListener("click",async()=>{if(!lastBuildConfig)return;const a=lastBuildConfig.app;const t=`网站网址：${a.websiteUrl}\n软件名称：${a.name}\n应用包名：${a.identifier}\n版本号：${a.version}`;try{await navigator.clipboard.writeText(t);$("status").textContent="构建参数已复制。";}catch{$("status").textContent=t;}});
-$("openBuild").addEventListener("click",()=>window.open("https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));\n$("reset").addEventListener("click",()=>{lastBuildConfig=null;$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("openBuild").addEventListener("click",()=>window.open("https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));
+$("reset").addEventListener("click",()=>{lastBuildConfig=null;$("buildActions").hidden=true;["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
