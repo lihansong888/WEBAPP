@@ -34,13 +34,14 @@ on:
           - android
           - desktop
           - harmonyos
+          - android-desktop
 
 permissions:
   contents: write
 
 jobs:
   android:
-    if: inputs.platforms == 'all' || inputs.platforms == 'android'
+    if: inputs.platforms == 'all' || inputs.platforms == 'android' || inputs.platforms == 'android-desktop'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -132,7 +133,7 @@ jobs:
           retention-days: 30
 
   desktop:
-    if: inputs.platforms == 'all' || inputs.platforms == 'desktop'
+    if: inputs.platforms == 'all' || inputs.platforms == 'desktop' || inputs.platforms == 'android-desktop'
     strategy:
       fail-fast: false
       matrix:
@@ -283,6 +284,7 @@ jobs:
         (inputs.platforms == 'android' && needs.android.result == 'success') ||
         (inputs.platforms == 'desktop' && needs.desktop.result == 'success') ||
         (inputs.platforms == 'harmonyos' && needs.harmonyos.result == 'success') ||
+        (inputs.platforms == 'android-desktop' && needs.android.result == 'success' && needs.desktop.result == 'success') ||
         (inputs.platforms == 'all' && needs.android.result == 'success' && needs.desktop.result == 'success' && needs.harmonyos.result == 'success')
       )
     runs-on: ubuntu-24.04
