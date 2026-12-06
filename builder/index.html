@@ -26,7 +26,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
 </div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">提交构建请求</button></div><p class="hint">无需填写授权令牌。点击后会打开 GitHub 新建构建请求；登录仓库所有者账号并提交 Issue，即可自动启动构建。</p></section>
-<p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
+<p class="foot">提示：鸿蒙 NEXT 当前生成调试版 HAP；正式上架华为应用市场还需要华为开发者签名配置。HarmonyOS 构建需在 GitHub 仓库配置华为命令行工具下载地址及足够配置的 Linux Runner。</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
