@@ -41,6 +41,7 @@ function makeConfig(){
  if(!/^\d+(\.\d+){0,2}$/.test(version))throw Error("版本号请使用数字格式，例如 1.0.0。");
  const selected=[...document.querySelectorAll('input[name="platform"]:checked')].map(x=>x.value);
  if(!selected.length)throw Error("请至少选择一个构建平台。");
+ if(u.protocol!=="https:"&&(selected.includes("android")||selected.includes("harmonyos")))throw Error("Android 和鸿蒙只支持 https:// 网址。");
  const platforms={android:false,ios:false,harmonyos:false,windows:false,macos:false,linux:false};selected.forEach(x=>platforms[x]=true);
  return {app:{name,version,websiteUrl:u.href,description:"",identifier},branding:{icon:"assets/icon.png",splashColor:$("color").value},compatibility:{androidMinSdk:26,iosDeploymentTarget:"15.0",windowsMinimumVersion:"10",macosMinimumVersion:"11.0"},platforms,signing:{android:{enabled:false},ios:{enabled:false},harmonyos:{enabled:false},windows:{enabled:false},macos:{enabled:false}}};
 }
