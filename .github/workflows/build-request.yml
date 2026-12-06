@@ -33,7 +33,7 @@ jobs:
           if (data.app_name.length > 40) throw new Error('App name is too long');
           if (!/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(data.identifier)) throw new Error('Invalid application identifier');
           if (!/^\d+(\.\d+){0,2}$/.test(data.version)) throw new Error('Invalid version');
-          if (!['all', 'android', 'desktop', 'harmonyos'].includes(data.platforms)) throw new Error('Invalid platform selection');
+          if (!['all', 'android', 'desktop', 'harmonyos', 'android-desktop', 'android-harmonyos', 'desktop-harmonyos'].includes(data.platforms)) throw new Error('Invalid platform selection');
           const payload = {
             ref: 'main',
             inputs: {
