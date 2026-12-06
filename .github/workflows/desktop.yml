@@ -49,6 +49,9 @@ jobs:
       - name: Generate desktop configuration
         run: npm run build:config
 
+      - name: Generate application icons
+        run: npm run tauri -- icon desktop/icon.svg
+
       - name: Build desktop packages
         run: npm run tauri -- build
 
