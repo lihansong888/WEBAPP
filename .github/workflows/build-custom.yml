@@ -33,6 +33,7 @@ on:
           - all
           - android
           - desktop
+          - harmonyos
 
 permissions:
   contents: write
@@ -200,15 +201,89 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  harmonyos:
+    if: inputs.platforms == 'harmonyos' || inputs.platforms == 'all'
+    runs-on: ${{ vars.HARMONY_RUNNER_LABEL || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HarmonyOS runner
+        run: |
+          MEMORY_KB="$(awk '/MemTotal/ {print $2}' /proc/meminfo)"
+          FREE_DISK_KB="$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')"
+          if [ "$MEMORY_KB" -lt 8388608 ] || [ "$FREE_DISK_KB" -lt 94371840 ]; then echo '::error::HarmonyOS needs a Linux runner with 8 GiB RAM and about 90 GiB free disk. Configure HARMONY_RUNNER_LABEL.'; exit 1; fi
+      - name: Apply submitted app details
+        env:
+          WEBSITE_URL: ${{ inputs.website_url }}
+          APP_NAME: ${{ inputs.app_name }}
+          APP_IDENTIFIER: ${{ inputs.identifier }}
+          APP_VERSION: ${{ inputs.version }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p='config/app.json'; const c=JSON.parse(fs.readFileSync(p,'utf8'));
+          const u=new URL(process.env.WEBSITE_URL); if(!['http:','https:'].includes(u.protocol)) throw Error('Invalid URL');
+          if(!/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(process.env.APP_IDENTIFIER)) throw Error('Invalid identifier');
+          c.app.name=process.env.APP_NAME; c.app.websiteUrl=u.href; c.app.identifier=process.env.APP_IDENTIFIER; c.app.version=process.env.APP_VERSION;
+          fs.writeFileSync(p,JSON.stringify(c,null,2)+'\n');
+          NODE
+      - name: Checkout Webox HarmonyOS shell
+        uses: actions/checkout@v4
+        with:
+          repository: willvar/webox
+          ref: c3a4f6a5fa5b14be76e9f2e367b8138a06cbf0fd
+          path: .build/webox
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download Huawei Command Line Tools
+        env:
+          HARMONY_COMMANDLINE_TOOLS_URL: ${{ vars.HARMONY_COMMANDLINE_TOOLS_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$HARMONY_COMMANDLINE_TOOLS_URL" || { echo '::error::Set repository variable HARMONY_COMMANDLINE_TOOLS_URL to Huawei Linux x64 Command Line Tools ZIP URL.'; exit 1; }
+          mkdir -p "$RUNNER_TEMP/harmony-tools"
+          curl -fL "$HARMONY_COMMANDLINE_TOOLS_URL" -o "$RUNNER_TEMP/harmony-tools/tools.zip"
+          unzip -q "$RUNNER_TEMP/harmony-tools/tools.zip" -d "$RUNNER_TEMP/harmony-tools"
+          TOOL_DIR="$(find "$RUNNER_TEMP/harmony-tools" -type d -name command-line-tools -print -quit)"
+          test -n "$TOOL_DIR"
+          NODE_BIN="$(find "$TOOL_DIR" -type f -path '*/node/bin/node' -print -quit)"
+          HVIGOR_JS="$(find "$TOOL_DIR" -type f -name hvigorw.js -print -quit)"
+          test -n "$NODE_BIN" && test -n "$HVIGOR_JS"
+          echo "DEVECO_NODE_BIN=$NODE_BIN" >> "$GITHUB_ENV"
+          echo "DEVECO_HVIGORW_JS=$HVIGOR_JS" >> "$GITHUB_ENV"
+          echo "DEVECO_SDK_HOME=$TOOL_DIR/sdk" >> "$GITHUB_ENV"
+          echo "$TOOL_DIR/bin" >> "$GITHUB_PATH"
+          echo "$TOOL_DIR/sdk/default/openharmony/toolchains" >> "$GITHUB_PATH"
+      - name: Prepare HarmonyOS project
+        working-directory: .build/webox
+        run: |
+          npm config set registry https://repo.huaweicloud.com/repository/npm/
+          npm config set "@ohos:registry" https://repo.harmonyos.com/npm/
+          cd ohosApp
+          ohpm config set registry https://ohpm.openharmony.cn/ohpm/
+          ohpm install
+          ./scripts/prepare.sh
+      - name: Build HarmonyOS HAP
+        working-directory: .build/webox/ohosApp
+        run: ./hvigorw --mode module -p product=default -p buildMode=debug assembleHap --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: custom-webapp-harmonyos
+          path: .build/webox/ohosApp/entry/build/**/*.hap
+          if-no-files-found: error
+          retention-days: 30
+
   publish:
     name: Publish downloadable packages
-    needs: [android, desktop]
+    needs: [android, desktop, harmonyos]
     if: >-
       always() &&
       (
         (inputs.platforms == 'android' && needs.android.result == 'success') ||
         (inputs.platforms == 'desktop' && needs.desktop.result == 'success') ||
-        (inputs.platforms == 'all' && needs.android.result == 'success' && needs.desktop.result == 'success')
+        (inputs.platforms == 'harmonyos' && needs.harmonyos.result == 'success') ||
+        (inputs.platforms == 'all' && needs.android.result == 'success' && needs.desktop.result == 'success' && needs.harmonyos.result == 'success')
       )
     runs-on: ubuntu-24.04
     steps:
