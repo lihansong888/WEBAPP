@@ -1,6 +1,7 @@
 .DS_Store
 Thumbs.db
 node_modules/
+.build/
 dist/
 build/
 target/
@@ -19,3 +20,9 @@ target/
 !*.example
 src-tauri/tauri.conf.json
 src-tauri/generated_app.json
+*.apk
+*.aab
+*.hap
+*.ipa
+*.dmg
+*.exe
