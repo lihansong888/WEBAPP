@@ -1,0 +1,12 @@
+{
+  "name": "webapp-desktop-shell",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:config": "node scripts/generate-tauri-config.mjs config/app.example.json",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
