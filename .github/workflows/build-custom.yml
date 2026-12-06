@@ -224,9 +224,11 @@ jobs:
           TAG_NAME: build-${{ github.run_id }}-${{ github.run_attempt }}
           APP_NAME: ${{ inputs.app_name }}
           APP_VERSION: ${{ inputs.version }}
+          WEBSITE_URL: ${{ inputs.website_url }}
         run: |
           test -n "$(find dist -type f -print -quit)"
-          gh release create "$TAG_NAME" --title "$APP_NAME $APP_VERSION" --notes "自动构建产物。\n\n网站：${{ inputs.website_url }}\n版本：$APP_VERSION"
+          printf '自动构建产物。\n\n网站：%s\n版本：%s\n' "$WEBSITE_URL" "$APP_VERSION" > release-notes.md
+          gh release create "$TAG_NAME" --title "$APP_NAME $APP_VERSION" --notes-file release-notes.md
           find dist -type f -print0 | while IFS= read -r -d '' file; do
             gh release upload "$TAG_NAME" "$file"
           done
