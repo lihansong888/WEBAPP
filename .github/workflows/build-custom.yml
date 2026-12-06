@@ -20,6 +20,10 @@ on:
         required: true
         default: "1.0.0"
         type: string
+      icon_data:
+        description: Optional PNG icon encoded as base64
+        required: false
+        type: string
       platforms:
         description: Platforms to build
         required: true
@@ -64,6 +68,13 @@ jobs:
           c.app.version = process.env.APP_VERSION;
           fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\n');
           NODE
+      - name: Apply uploaded application icon
+        if: ${{ inputs.icon_data != '' }}
+        env:
+          ICON_DATA: ${{ inputs.icon_data }}
+        run: |
+          mkdir -p assets
+          printf '%s' "$ICON_DATA" | base64 --decode > assets/icon.png
       - name: Checkout Webox native shell
         uses: actions/checkout@v4
         with:
@@ -165,6 +176,13 @@ jobs:
           c.app.version = process.env.APP_VERSION;
           fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\n');
           NODE
+      - name: Apply uploaded application icon
+        if: ${{ inputs.icon_data != '' }}
+        env:
+          ICON_DATA: ${{ inputs.icon_data }}
+        run: |
+          mkdir -p assets
+          printf '%s' "$ICON_DATA" | base64 --decode > assets/icon.png
       - name: Install Tauri CLI
         run: npm install
       - name: Generate desktop configuration
