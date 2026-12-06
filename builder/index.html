@@ -25,7 +25,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
-</div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">查看构建进度与安装包</button></div><p class="hint">无需在本页填写授权令牌；构建需在 GitHub Actions 登录后手动启动。</p></section>
+</div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">查看构建进度与安装包</button></div><p class="hint">本页不收集授权令牌。点击构建后下载参数文件，再登录 GitHub 手动启动构建。</p></section>
 <p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
 </main>
 <script>
@@ -54,7 +54,7 @@ $("generate").addEventListener("click",async()=>{
   const iconFile=$("icon").files[0];let iconData="";
   if(iconFile){if(iconFile.size>45000)throw Error("图标文件过大，请压缩到 45 KB 以下。");if(iconFile.type!=="image/png")throw Error("图标必须是 PNG 格式。");iconData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(iconFile);});}
   $("generate").disabled=true;$("generate").textContent="正在准备…";
-  const summary={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
+  const summary={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms,icon_data:iconData};
   const blob=new Blob([JSON.stringify(summary,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="build-settings.json";a.click();URL.revokeObjectURL(a.href);
   $("status").textContent="构建参数已下载。接下来打开 GitHub Actions，登录 GitHub 后手动运行 Build Custom Web App，并把参数填入表单。此方式不需要在本网页填写授权令牌，但不能由本网页自动提交构建。";
