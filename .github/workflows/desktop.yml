@@ -7,6 +7,7 @@ on:
     paths:
       - "config/**"
       - "desktop/**"
+      - "assets/**"
       - "src-tauri/**"
       - "scripts/generate-tauri-config.mjs"
       - "package.json"
@@ -50,7 +51,9 @@ jobs:
         run: npm run build:config
 
       - name: Generate application icons
-        run: npm run tauri -- icon desktop/icon.svg
+        shell: bash
+        run: |
+          if [ -f assets/icon.png ]; then npm run tauri -- icon assets/icon.png; else npm run tauri -- icon desktop/icon.svg; fi
 
       - name: Build desktop packages
         run: npm run tauri -- build
