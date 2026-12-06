@@ -1,0 +1,85 @@
+name: Build HarmonyOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - "scripts/generate-webox-config.mjs"
+      - ".github/workflows/harmony.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  harmonyos:
+    # Huawei distributes Command Line Tools through its developer download center.
+    # Set the repository variable HARMONY_COMMANDLINE_TOOLS_URL to the Linux ZIP download URL.
+    if: ${{ vars.HARMONY_COMMANDLINE_TOOLS_URL != '' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout Webox HarmonyOS shell (MIT)
+        uses: actions/checkout@v4
+        with:
+          repository: willvar/webox
+          ref: c3a4f6a5fa5b14be76e9f2e367b8138a06cbf0fd
+          path: .build/webox
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download Huawei HarmonyOS Command Line Tools
+        env:
+          HARMONY_COMMANDLINE_TOOLS_URL: ${{ vars.HARMONY_COMMANDLINE_TOOLS_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/harmony-tools"
+          curl -fL "$HARMONY_COMMANDLINE_TOOLS_URL" -o "$RUNNER_TEMP/harmony-tools/tools.zip"
+          unzip -q "$RUNNER_TEMP/harmony-tools/tools.zip" -d "$RUNNER_TEMP/harmony-tools"
+          TOOL_DIR="$(find "$RUNNER_TEMP/harmony-tools" -type d -name command-line-tools -print -quit)"
+          if [ -z "$TOOL_DIR" ]; then
+            echo "command-line-tools directory not found in Huawei archive"
+            exit 1
+          fi
+          NODE_BIN="$(find "$TOOL_DIR" -type f -path '*/node/bin/node' -print -quit)"
+          HVIGOR_JS="$(find "$TOOL_DIR" -type f -name hvigorw.js -print -quit)"
+          if [ -z "$NODE_BIN" ] || [ -z "$HVIGOR_JS" ]; then
+            echo "Could not locate embedded Node.js or Hvigor in Command Line Tools"
+            exit 1
+          fi
+          echo "DEVECO_NODE_BIN=$NODE_BIN" >> "$GITHUB_ENV"
+          echo "DEVECO_HVIGORW_JS=$HVIGOR_JS" >> "$GITHUB_ENV"
+          echo "DEVECO_SDK_HOME=$TOOL_DIR/sdk" >> "$GITHUB_ENV"
+          echo "$TOOL_DIR/bin" >> "$GITHUB_PATH"
+          echo "$TOOL_DIR/sdk/default/openharmony/toolchains" >> "$GITHUB_PATH"
+
+      - name: Generate HarmonyOS product configuration
+        run: node scripts/generate-webox-config.mjs config/app.example.json .build/webox/webox.toml
+
+      - name: Prepare HarmonyOS project
+        working-directory: .build/webox
+        run: |
+          npm config set registry https://repo.huaweicloud.com/repository/npm/
+          npm config set "@ohos:registry" https://repo.harmonyos.com/npm/
+          cp webox.toml webox.toml.ci
+          cd ohosApp
+          ohpm config set registry https://ohpm.openharmony.cn/ohpm/
+          ohpm install
+          ./scripts/prepare.sh
+
+      - name: Build HarmonyOS HAP
+        working-directory: .build/webox/ohosApp
+        run: ./hvigorw --mode module -p product=default -p buildMode=debug assembleHap --no-daemon
+
+      - name: Upload HAP
+        uses: actions/upload-artifact@v4
+        with:
+          name: webapp-harmonyos-debug
+          path: .build/webox/ohosApp/entry/build/**/*.hap
+          if-no-files-found: error
+          retention-days: 14
