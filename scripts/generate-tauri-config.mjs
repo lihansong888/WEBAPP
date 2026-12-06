@@ -14,7 +14,20 @@ const tauri = {
   version: app.version,
   identifier: app.identifier,
   build: { frontendDist: "../desktop" },
-  app: { security: { csp: null } },
+  app: {
+    windows: [{
+      label: "main",
+      title: app.name,
+      url: url.href,
+      width: 1200,
+      height: 800,
+      minWidth: 360,
+      minHeight: 560,
+      resizable: true,
+      center: true
+    }],
+    security: { csp: null }
+  },
   bundle: { active: true, targets: "all", icon: ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"] }
 };
 fs.mkdirSync("src-tauri", { recursive: true });
