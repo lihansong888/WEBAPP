@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const input = process.argv[2] ?? "config/app.example.json";
+const input = process.argv[2] ?? "config/app.json";
 const config = JSON.parse(fs.readFileSync(input, "utf8"));
 const app = config.app ?? {};
 if (!app.name || !app.version || !app.websiteUrl || !app.identifier) {
