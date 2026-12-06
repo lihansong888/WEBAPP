@@ -17,7 +17,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <div class="field"><label for="version">版本号</label><input id="version" value="1.0.0"></div>
 <div class="field"><label for="color">启动页背景色</label><input id="color" type="color" value="#ffffff" style="height:45px;padding:5px"></div>
 <div class="field wide"><label for="icon">应用图标（PNG）</label><input id="icon" type="file" accept="image/png"><span class="hint">PNG 图标会随本次构建上传，建议小于 45 KB。</span></div>
-<div class="field wide"><label for="token">GitHub 构建授权令牌 *</label><input id="token" type="password" autocomplete="off" placeholder="粘贴仅对 WEBAPP 仓库有 Actions 写入权限的令牌"><span class="hint">Fine-grained token 需授予 WEBAPP 仓库 Actions: Read and write。令牌仅在本页内存中使用，不会保存。</span></div></div></section>
+</div></section>
 <section class="panel"><h2>选择构建平台</h2><div class="platforms">
 <label class="platform"><input type="checkbox" name="platform" value="android" checked> Android</label>
 <label class="platform"><input type="checkbox" disabled> iPhone / iPad（准备中）</label>
@@ -25,7 +25,7 @@ main{width:min(820px,calc(100% - 32px));margin:42px auto 70px}.top{margin-bottom
 <label class="platform"><input type="checkbox" name="platform" value="windows" checked> Windows</label>
 <label class="platform"><input type="checkbox" name="platform" value="macos" checked> macOS</label>
 <label class="platform"><input type="checkbox" name="platform" value="linux" checked> Linux</label>
-</div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">查看构建进度与安装包</button></div><p class="hint">填写一次，直接提交到 GitHub Actions，不必重复输入构建参数。</p></section>
+</div><div class="actions"><button class="primary" id="generate">立即开始构建</button><button class="secondary" id="reset" type="button">重置</button></div><div class="status" id="status" role="status"></div><div class="actions" id="buildActions" hidden><button class="secondary" id="openBuild" type="button">查看构建进度与安装包</button></div><p class="hint">无需在本页填写授权令牌；构建需在 GitHub Actions 登录后手动启动。</p></section>
 <p class="foot">提示：此页面负责填写和生成应用配置。实际安装包仍由项目的 GitHub Actions 构建流程生成；签名密钥不会保存在此页面或配置文件中。</p>
 </main>
 <script>
@@ -35,7 +35,7 @@ let lastRunUrl="";
 function makeConfig(){
  const name=$("name").value.trim(),rawUrl=$("url").value.trim(),identifier=$("identifier").value.trim(),version=$("version").value.trim();
  if(!name||!rawUrl||!identifier){throw Error("请填写网站网址、软件名称和应用包名。")}
- if(!$("token").value.trim())throw Error("请填写 GitHub 构建授权令牌。");
+ 
  let u;try{u=new URL(rawUrl)}catch{throw Error("网站网址格式不正确。")}
  if(!["http:","https:"].includes(u.protocol))throw Error("网站网址必须使用 HTTP 或 HTTPS。");
  if(!/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(identifier))throw Error("应用包名格式不正确，示例：com.example.myapp。");
@@ -53,13 +53,15 @@ $("generate").addEventListener("click",async()=>{
   const platforms=selected.includes("android")&&hasDesktop?"all":selected.includes("android")?"android":"desktop";
   const iconFile=$("icon").files[0];let iconData="";
   if(iconFile){if(iconFile.size>45000)throw Error("图标文件过大，请压缩到 45 KB 以下。");if(iconFile.type!=="image/png")throw Error("图标必须是 PNG 格式。");iconData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(iconFile);});}
-  $("generate").disabled=true;$("generate").textContent="正在提交构建…";$("status").textContent="正在连接 GitHub Actions…";
-  const response=await fetch("https://api.github.com/repos/lihansong888/WEBAPP/actions/workflows/build-custom.yml/dispatches",{method:"POST",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+$("token").value.trim(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs:{website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms,icon_data:iconData}})});
-  if(!response.ok){let detail="HTTP "+response.status;try{const j=await response.json();detail=j.message||detail;}catch{}throw Error("GitHub 提交失败："+detail+"。请检查令牌权限和仓库 Actions 设置。");}
-  $("status").textContent="构建任务已成功提交！打开 GitHub Actions 查看进度，完成后在 Artifacts 下载安装包。";$("status").style.color="#a9d6b8";$("buildActions").hidden=false;lastRunUrl="https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml";
+  $("generate").disabled=true;$("generate").textContent="正在准备…";
+  const summary={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
+  const blob=new Blob([JSON.stringify(summary,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="build-settings.json";a.click();URL.revokeObjectURL(a.href);
+  $("status").textContent="构建参数已下载。接下来打开 GitHub Actions，登录 GitHub 后手动运行 Build Custom Web App，并把参数填入表单。此方式不需要在本网页填写授权令牌，但不能由本网页自动提交构建。";
+  $("status").style.color="#a9d6b8";$("buildActions").hidden=false;lastRunUrl="https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml";
  }catch(e){$("status").textContent=e.message;$("status").style.color="#ffb3b3";$("buildActions").hidden=true;}
  finally{$("generate").disabled=false;$("generate").textContent="立即开始构建";}
 });
 $("openBuild").addEventListener("click",()=>window.open(lastRunUrl||"https://github.com/lihansong888/WEBAPP/actions/workflows/build-custom.yml","_blank","noopener"));
-$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";$("buildActions").hidden=true;$("token").value="";$("icon").value="";["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
+$("reset").addEventListener("click",()=>{lastBuildConfig=null;lastRunUrl="";$("buildActions").hidden=true;$("icon").value="";["url","name","identifier"].forEach(id=>$(id).value="");$("version").value="1.0.0";$("color").value="#ffffff";document.querySelectorAll('input[name="platform"]').forEach(x=>x.checked=true);$("status").textContent="已重置。";$("status").style.color="#a9d6b8";});
 </script></body></html>
