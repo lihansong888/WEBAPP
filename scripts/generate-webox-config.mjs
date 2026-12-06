@@ -8,7 +8,9 @@ const app = cfg.app ?? {};
 const brand = cfg.branding ?? {};
 const website = new URL(app.websiteUrl);
 if (!["https:", "http:"].includes(website.protocol)) throw new Error("websiteUrl must use HTTP(S)");
-const base = website.href.endsWith("/") ? website.href : website.href + "/";
+// Use the URL as entered: appending "/" would break addresses such as /page/index.html.
+if (website.protocol !== "https:") throw new Error("Android and HarmonyOS builds require an https:// website URL");
+const base = website.href;
 const origin = website.origin;
 const q = (value) => JSON.stringify(String(value));
 const identifier = app.identifier;
@@ -29,7 +31,7 @@ ios_build_number = ${q(String(versionCode))}
 [brand]
 icon = ${q(brand.icon || "template/example-icon.png")}
 theme_color = ${q(theme)}
-launch_background = "#F8FAFC"
+launch_background = ${q(/^#[0-9a-fA-F]{6}$/.test(brand.splashColor ?? "") ? brand.splashColor : "#F8FAFC")}
 
 [privacy]
 terms_url = ${q(new URL("terms", base).href)}
@@ -38,8 +40,9 @@ zh_text = "template/privacy_zh.txt"
 en_text = "template/privacy_en.txt"
 
 [debug]
-base_url = "https://webox.test/assets/test.html"
-trusted_origin = "https://webox.test"
+# Debug packages are what users install without signing keys, so they must open the real site.
+base_url = ${q(base)}
+trusted_origin = ${q(origin)}
 http_base_url = "http://10.0.2.2:8080/"
 http_trusted_origin = "http://10.0.2.2:8080"
 

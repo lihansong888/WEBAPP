@@ -41,6 +41,7 @@ function makeConfig(){
  if(!/^\d+(\.\d+){0,2}$/.test(version))throw Error("版本号请使用数字格式，例如 1.0.0。");
  const selected=[...document.querySelectorAll('input[name="platform"]:checked')].map(x=>x.value);
  if(!selected.length)throw Error("请至少选择一个构建平台。");
+ if(u.protocol!=="https:"&&(selected.includes("android")||selected.includes("harmonyos")))throw Error("Android 和鸿蒙只支持 https:// 网址。");
  const platforms={android:false,ios:false,harmonyos:false,windows:false,macos:false,linux:false};selected.forEach(x=>platforms[x]=true);
  return {app:{name,version,websiteUrl:u.href,description:"",identifier},branding:{icon:"assets/icon.png",splashColor:$("color").value},compatibility:{androidMinSdk:26,iosDeploymentTarget:"15.0",windowsMinimumVersion:"10",macosMinimumVersion:"11.0"},platforms,signing:{android:{enabled:false},ios:{enabled:false},harmonyos:{enabled:false},windows:{enabled:false},macos:{enabled:false}}};
 }
@@ -52,7 +53,7 @@ $("generate").addEventListener("click",()=>{
   const hasHarmony=selected.includes("harmonyos");
   const hasDesktop=["windows","macos","linux"].some(x=>selected.includes(x));
   const platforms=hasAndroid&&hasHarmony&&hasDesktop?"all":hasAndroid&&hasHarmony?"android-harmonyos":hasDesktop&&hasHarmony?"desktop-harmonyos":hasAndroid&&hasDesktop?"android-desktop":hasHarmony?"harmonyos":hasAndroid?"android":"desktop";
-  const request={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms};
+  const request={website_url:config.app.websiteUrl,app_name:config.app.name,identifier:config.app.identifier,version:config.app.version,platforms,splash_color:config.branding.splashColor};
   const body="<!-- WEBAPP_BUILD_REQUEST -->\n\n请自动构建以下网页应用：\n\n```json\n"+JSON.stringify(request,null,2)+"\n```";
   lastRunUrl="https://github.com/lihansong888/WEBAPP/issues/new?title="+encodeURIComponent("WEBAPP 构建请求："+config.app.name)+"&body="+encodeURIComponent(body);
   $("status").textContent="配置检查通过，正在打开 GitHub 构建请求页面。请在页面中提交 Issue，仓库才会开始构建。";

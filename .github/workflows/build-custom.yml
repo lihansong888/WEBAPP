@@ -24,6 +24,11 @@ on:
         description: Optional PNG icon encoded as base64
         required: false
         type: string
+      splash_color:
+        description: Splash screen background color (#RRGGBB)
+        required: false
+        default: "#ffffff"
+        type: string
       platforms:
         description: Platforms to build
         required: true
@@ -56,6 +61,7 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           APP_IDENTIFIER: ${{ inputs.identifier }}
           APP_VERSION: ${{ inputs.version }}
+          SPLASH_COLOR: ${{ inputs.splash_color }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -70,6 +76,7 @@ jobs:
           c.app.websiteUrl = u.href;
           c.app.identifier = process.env.APP_IDENTIFIER;
           c.app.version = process.env.APP_VERSION;
+          if (/^#[0-9a-fA-F]{6}$/.test(process.env.SPLASH_COLOR)) c.branding.splashColor = process.env.SPLASH_COLOR;
           fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\n');
           NODE
       - name: Apply uploaded application icon
@@ -165,6 +172,7 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           APP_IDENTIFIER: ${{ inputs.identifier }}
           APP_VERSION: ${{ inputs.version }}
+          SPLASH_COLOR: ${{ inputs.splash_color }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -178,6 +186,7 @@ jobs:
           c.app.websiteUrl = u.href;
           c.app.identifier = process.env.APP_IDENTIFIER;
           c.app.version = process.env.APP_VERSION;
+          if (/^#[0-9a-fA-F]{6}$/.test(process.env.SPLASH_COLOR)) c.branding.splashColor = process.env.SPLASH_COLOR;
           fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\n');
           NODE
       - name: Apply uploaded application icon
@@ -200,7 +209,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: custom-webapp-desktop-${{ matrix.name }}
-          path: src-tauri/target/release/bundle/**
+          path: |
+            src-tauri/target/release/bundle/*/*.dmg
+            src-tauri/target/release/bundle/*/*.msi
+            src-tauri/target/release/bundle/*/*.exe
+            src-tauri/target/release/bundle/*/*.deb
+            src-tauri/target/release/bundle/*/*.rpm
+            src-tauri/target/release/bundle/*/*.AppImage
           if-no-files-found: error
           retention-days: 30
 
@@ -220,6 +235,7 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           APP_IDENTIFIER: ${{ inputs.identifier }}
           APP_VERSION: ${{ inputs.version }}
+          SPLASH_COLOR: ${{ inputs.splash_color }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -227,6 +243,7 @@ jobs:
           const u=new URL(process.env.WEBSITE_URL); if(!['http:','https:'].includes(u.protocol)) throw Error('Invalid URL');
           if(!/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/.test(process.env.APP_IDENTIFIER)) throw Error('Invalid identifier');
           c.app.name=process.env.APP_NAME; c.app.websiteUrl=u.href; c.app.identifier=process.env.APP_IDENTIFIER; c.app.version=process.env.APP_VERSION;
+          if(/^#[0-9a-fA-F]{6}$/.test(process.env.SPLASH_COLOR)) c.branding.splashColor=process.env.SPLASH_COLOR;
           fs.writeFileSync(p,JSON.stringify(c,null,2)+'\n');
           NODE
       - name: Checkout Webox HarmonyOS shell
@@ -258,6 +275,12 @@ jobs:
           echo "DEVECO_SDK_HOME=$TOOL_DIR/sdk" >> "$GITHUB_ENV"
           echo "$TOOL_DIR/bin" >> "$GITHUB_PATH"
           echo "$TOOL_DIR/sdk/default/openharmony/toolchains" >> "$GITHUB_PATH"
+      - name: Prepare HarmonyOS icon
+        env:
+          ICON_DATA: ${{ inputs.icon_data }}
+        run: |
+          mkdir -p .build/webox/assets
+          if [ -n "$ICON_DATA" ]; then printf '%s' "$ICON_DATA" | base64 --decode > .build/webox/assets/icon.png; else cp .build/webox/template/example-icon.png .build/webox/assets/icon.png; fi
       - name: Generate HarmonyOS application configuration
         run: node scripts/generate-webox-config.mjs config/app.json .build/webox/webox.ci.toml
       - name: Prepare HarmonyOS project
@@ -286,17 +309,11 @@ jobs:
   publish:
     name: Publish downloadable packages
     needs: [android, desktop, harmonyos]
+    # Publish whatever was built, even if another platform failed.
+    # desktop is a matrix, so its result is "failure" if any one OS fails.
     if: >-
-      always() &&
-      (
-        (inputs.platforms == 'android' && needs.android.result == 'success') ||
-        (inputs.platforms == 'desktop' && needs.desktop.result == 'success') ||
-        (inputs.platforms == 'harmonyos' && needs.harmonyos.result == 'success') ||
-        (inputs.platforms == 'android-desktop' && needs.android.result == 'success' && needs.desktop.result == 'success') ||
-        (inputs.platforms == 'android-harmonyos' && needs.android.result == 'success' && needs.harmonyos.result == 'success') ||
-        (inputs.platforms == 'desktop-harmonyos' && needs.desktop.result == 'success' && needs.harmonyos.result == 'success') ||
-        (inputs.platforms == 'all' && needs.android.result == 'success' && needs.desktop.result == 'success' && needs.harmonyos.result == 'success')
-      )
+      !cancelled() &&
+      (needs.android.result != 'skipped' || needs.desktop.result != 'skipped' || needs.harmonyos.result != 'skipped')
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository for GitHub CLI
@@ -316,9 +333,11 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           APP_VERSION: ${{ inputs.version }}
           WEBSITE_URL: ${{ inputs.website_url }}
+          HAS_FAILURE: ${{ contains(needs.*.result, 'failure') }}
         run: |
-          test -n "$(find dist -type f -print -quit)"
+          if [ -z "$(find dist -type f -print -quit 2>/dev/null)" ]; then echo '::error::No packages were built.'; exit 1; fi
           printf '自动构建产物。\n\n网站：%s\n版本：%s\n' "$WEBSITE_URL" "$APP_VERSION" > release-notes.md
+          if [ "$HAS_FAILURE" = "true" ]; then printf '\n注意：部分平台构建失败，此处只包含成功生成的安装包。\n' >> release-notes.md; fi
           gh release create "$TAG_NAME" --title "$APP_NAME $APP_VERSION" --notes-file release-notes.md
           find dist -type f -print0 | while IFS= read -r -d '' file; do
             gh release upload "$TAG_NAME" "$file"
