@@ -25,5 +25,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate example configuration
-        run: node scripts/validate-config.mjs config/app.example.json
+      - name: Validate active application configuration
+        run: node scripts/validate-config.mjs config/app.json
