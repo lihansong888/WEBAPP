@@ -24,7 +24,7 @@ android_application_id = ${q(identifier)}
 ios_bundle_id = ${q(identifier)}
 version_name = ${q(version)}
 android_version_code = ${versionCode}
-ios_build_number = "1"
+ios_build_number = ${q(String(versionCode))}
 
 [brand]
 icon = ${q(brand.icon || "template/example-icon.png")}
